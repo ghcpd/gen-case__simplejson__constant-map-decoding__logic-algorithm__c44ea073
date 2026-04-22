@@ -1,0 +1,50 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: simplejson/simplejson
+- Local repo: /tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_goldeneye_tjcbcdw3/repo  (read & edit files here)
+- Docker container: bugbash-2b3a8fea  (test here, repo mounted at /repo)
+
+## Problem Statement
+## Infinity values decoded with wrong sign after recent upgrade
+
+Hi, I just upgraded to the latest simplejson and I'm seeing really strange behavior when working with Infinity values in my data pipeline.
+
+Basically I have a scientific computing application that serializes measurement data containing occasional infinity values (e.g., sensor overflow). I use `allow_nan=True` for both encoding and decoding. After upgrading, my downstream consumers started complaining that overflow readings that should be positive infinity are showing up as negative infinity, and vice versa.
+
+Encoding seems to work fine — when I dump `float('inf')` it still produces the string `Infinity` in the JSON output, which looks correct. But when I load that JSON back, the value comes back with the wrong sign. So a round trip through JSON flips the sign of infinite values.
+
+This is causing real issues because our monitoring system interprets negative infinity as an underflow condition and triggers different alerts than positive infinity overflow. We had to roll back the upgrade for now.
+
+I'm wondering if this could be a platform issue? I'm on Python 3.11 on Linux x86_64. Or maybe something changed in how the library handles special float values internally? It worked fine on the previous version.
+
+Any help appreciated, this is blocking our deployment.
+
+## Setup (if needed)
+```bash
+docker exec bugbash-2b3a8fea bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_goldeneye_tjcbcdw3/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-2b3a8fea bash -c "cd /repo && python3 -m pytest simplejson/tests/test_float.py::TestFloat::test_degenerates_allow -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_goldeneye_tjcbcdw3/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_goldeneye_tjcbcdw3/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-2b3a8fea bash -c "cd /repo && python3 -m pytest simplejson/tests/test_float.py::TestFloat::test_degenerates_allow -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_goldeneye_tjcbcdw3/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
