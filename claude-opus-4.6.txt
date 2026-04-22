@@ -1,0 +1,829 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `51b6e4eb-7a1f-4d25-9de6-fb8f0bee9853`  
+> - **Started:** 4/22/2026, 5:34:06 AM  
+> - **Duration:** 42s  
+> - **Exported:** 4/22/2026, 5:34:49 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_9d1a5a71.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 6s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_9d1a5a71.txt.**
+
+/tmp/prompt_9d1a5a71.txt
+
+<details>
+<summary>51 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: simplejson/simplejson
+7. - Local repo: /tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_claude-opus-4.6_j6_ntooi/repo  (read & edit files here)
+8. - Docker container: bugbash-3abc24c1  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## Infinity values decoded with wrong sign after recent upgrade
+12. 
+13. Hi, I just upgraded to the latest simplejson and I'm seeing really strange behavior when working with Infinity values in my data pipeline.
+14. 
+15. Basically I have a scientific computing application that serializes measurement data containing occasional infinity values (e.g., sensor overflow). I use `allow_nan=True` for both encoding and decoding. After upgrading, my downstream consumers started complaining that overflow readings that should be positive infinity are showing up as negative infinity, and vice versa.
+16. 
+17. Encoding seems to work fine — when I dump `float('inf')` it still produces the string `Infinity` in the JSON output, which looks correct. But when I load that JSON back, the value comes back with the wrong sign. So a round trip through JSON flips the sign of infinite values.
+18. 
+19. This is causing real issues because our monitoring system interprets negative infinity as an underflow condition and triggers different alerts than positive infinity overflow. We had to roll back the upgrade for now.
+20. 
+21. I'm wondering if this could be a platform issue? I'm on Python 3.11 on Linux x86_64. Or maybe something changed in how the library handles special float values internally? It worked fine on the previous version.
+22. 
+23. Any help appreciated, this is blocking our deployment.
+24. 
+25. ## Setup (if needed)
+26. ```bash
+27. docker exec bugbash-3abc24c1 bash -c "cd /repo && pip install -e ."
+28. ```
+29. 
+30. ## Testing
+31. Files are bind-mounted — edits in /tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_claude-opus-4.6_j6_ntooi/repo are immediately visible
+32. in the container. No sync step is needed.
+33. ```bash
+34. docker exec bugbash-3abc24c1 bash -c "cd /repo && python3 -m pytest simplejson/tests/test_float.py::TestFloat::test_degenerates_allow -xvs"
+35. ```
+36. 
+37. ## Workflow
+38. 1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_claude-opus-4.6_j6_ntooi/repo.
+39.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+40. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+41. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_claude-opus-4.6_j6_ntooi/repo.
+42. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+43.    docker exec bugbash-3abc24c1 bash -c "cd /repo && python3 -m pytest simplejson/tests/test_float.py::TestFloat::test_degenerates_allow -xvs"
+44. 5. **Iterate** until all tests pass.
+45. 6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_claude-opus-4.6_j6_ntooi/repo && git diff` to output the final patch.
+46. 
+47. IMPORTANT:
+48. - Only modify files necessary to fix the bug.
+49. - Do NOT refactor or change unrelated code.
+50. - Ensure ALL existing tests still pass.
+51.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 11s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_claude-opus-4.6_j6_ntooi/repo/simplejson.**
+
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_claude-opus-4.6_j6_ntooi/repo/simplejson
+
+<details>
+<summary>13 lines</summary>
+
+```
+__init__.py
+_speedups.c
+_speedups.cpython-311-x86_64-linux-gnu.so
+_speedups_scan.h
+compat.py
+decoder.py
+encoder.py
+errors.py
+ordered_dict.py
+raw_json.py
+scanner.py
+tests
+tool.py
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 15s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_claude-opus-4.6_j6_ntooi/repo/simplejson/decoder.py.**
+
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_claude-opus-4.6_j6_ntooi/repo/simplejson/decoder.py
+
+<details>
+<summary>478 lines</summary>
+
+```
+1. """Implementation of JSONDecoder
+2. """
+3. from __future__ import absolute_import
+4. import re
+5. import sys
+6. from .compat import PY3, unichr
+7. from .scanner import make_scanner, JSONDecodeError
+8. 
+9. 
+10. def _import_c_scanstring():
+11.     try:
+12.         from ._speedups import scanstring
+13.         return scanstring
+14.     except ImportError:
+15.         return None
+16. c_scanstring = _import_c_scanstring()
+17. 
+18. # NOTE (3.1.0): JSONDecodeError may still be imported from this module for
+19. # compatibility, but it was never in the __all__
+20. __all__ = ['JSONDecoder']
+21. 
+22. FLAGS = re.VERBOSE | re.MULTILINE | re.DOTALL
+23. 
+24. def _floatconstants():
+25.     _nan = float('nan')
+26.     _posinf = float('inf')
+27.     _neginf = float('-inf')
+28.     return _nan, _neginf, _posinf
+29. 
+30. NaN, PosInf, NegInf = _floatconstants()
+31. 
+32. _CONSTANTS = {
+33.     '-Infinity': NegInf,
+34.     'Infinity': PosInf,
+35.     'NaN': NaN,
+36. }
+37. 
+38. def _make_constant_map(constant_map=None):
+39.     """Build a lookup function for JSON float constants.
+40. 
+41.     If *constant_map* is provided it must be a dict mapping constant names
+42.     (``'NaN'``, ``'Infinity'``, ``'-Infinity'``) to the values they should
+43.     decode to.  Missing keys fall back to the built-in defaults.  Pass
+44.     ``None`` (the default) to use the standard mapping unchanged.
+45.     """
+46.     if constant_map is None:
+47.         return _CONSTANTS.__getitem__
+48.     merged = dict(_CONSTANTS)
+49.     merged.update(constant_map)
+50.     return merged.__getitem__
+51. 
+52. STRINGCHUNK = re.compile(r'(.*?)(["\\\x00-\x1f])', FLAGS)
+53. BACKSLASH = {
+54.     '"': u'"', '\\': u'\\', '/': u'/',
+55.     'b': u'\b', 'f': u'\f', 'n': u'\n', 'r': u'\r', 't': u'\t',
+56. }
+57. 
+58. DEFAULT_ENCODING = "utf-8"
+59. 
+60. if hasattr(sys, 'get_int_max_str_digits'):
+61.     bounded_int = int
+62. else:
+63.     def bounded_int(s, INT_MAX_STR_DIGITS=4300):
+64.         """Backport of the integer string length conversion limitation
+65. 
+66.         https://docs.python.org/3/library/stdtypes.html#int-max-str-digits
+67.         """
+68.         if len(s) > INT_MAX_STR_DIGITS:
+69.             raise ValueError("Exceeds the limit (%s) for integer string conversion: value has %s digits" % (INT_MAX_STR_DIGITS, len(s)))
+70.         return int(s)
+71. 
+72. 
+73. def scan_four_digit_hex(s, end, _m=re.compile(r'^[0-9a-fA-F]{4}$').match):
+74.     """Scan a four digit hex number from s[end:end + 4]
+75.     """
+76.     msg = "Invalid \\uXXXX escape sequence"
+77.     esc = s[end:end + 4]
+78.     if not _m(esc):
+79.         raise JSONDecodeError(msg, s, end - 2)
+80.     try:
+81.         return int(esc, 16), end + 4
+82.     except ValueError:
+83.         raise JSONDecodeError(msg, s, end - 2)
+84. 
+85. def py_scanstring(s, end, encoding=None, strict=True,
+86.         _b=BACKSLASH, _m=STRINGCHUNK.match, _join=u''.join,
+87.         _PY3=PY3, _maxunicode=sys.maxunicode,
+88.         _scan_four_digit_hex=scan_four_digit_hex):
+89.     """Scan the string s for a JSON string. End is the index of the
+90.     character in s after the quote that started the JSON string.
+91.     Unescapes all valid JSON string escape sequences and raises ValueError
+92.     on attempt to decode an invalid string. If strict is False then literal
+93.     control characters are allowed in the string.
+94. 
+95.     Returns a tuple of the decoded string and the index of the character in s
+96.     after the end quote."""
+97.     if encoding is None:
+98.         encoding = DEFAULT_ENCODING
+99.     chunks = []
+100.     _append = chunks.append
+101.     begin = end - 1
+102.     while 1:
+103.         chunk = _m(s, end)
+104.         if chunk is None:
+105.             raise JSONDecodeError(
+106.                 "Unterminated string starting at", s, begin)
+107.         prev_end = end
+108.         end = chunk.end()
+109.         content, terminator = chunk.groups()
+110.         # Content is contains zero or more unescaped string characters
+111.         if content:
+112.             if not _PY3 and not isinstance(content, unicode):
+113.                 content = unicode(content, encoding)
+114.             _append(content)
+115.         # Terminator is the end of string, a literal control character,
+116.         # or a backslash denoting that an escape sequence follows
+117.         if terminator == '"':
+118.             break
+119.         elif terminator != '\\':
+120.             if strict:
+121.                 msg = "Invalid control character %r at"
+122.                 raise JSONDecodeError(msg, s, prev_end)
+123.             else:
+124.                 _append(terminator)
+125.                 continue
+126.         try:
+127.             esc = s[end]
+128.         except IndexError:
+129.             raise JSONDecodeError(
+130.                 "Unterminated string starting at", s, begin)
+131.         # If not a unicode escape sequence, must be in the lookup table
+132.         if esc != 'u':
+133.             try:
+134.                 char = _b[esc]
+135.             except KeyError:
+136.                 msg = "Invalid \\X escape sequence %r"
+137.                 raise JSONDecodeError(msg, s, end)
+138.             end += 1
+139.         else:
+140.             # Unicode escape sequence
+141.             uni, end = _scan_four_digit_hex(s, end + 1)
+142.             # Check for surrogate pair on UCS-4 systems
+143.             # Note that this will join high/low surrogate pairs
+144.             # but will also pass unpaired surrogates through
+145.             if (_maxunicode > 65535 and
+146.                 uni & 0xfc00 == 0xd800 and
+147.                 s[end:end + 2] == '\\u'):
+148.                 uni2, end2 = _scan_four_digit_hex(s, end + 2)
+149.                 if uni2 & 0xfc00 == 0xdc00:
+150.                     uni = 0x10000 + (((uni - 0xd800) << 10) |
+151.                                         (uni2 - 0xdc00))
+152.                     end = end2
+153.             char = unichr(uni)
+154.         # Append the unescaped character
+155.         _append(char)
+156.     return _join(chunks), end
+157. 
+158. 
+159. # Use speedup if available
+160. scanstring = c_scanstring or py_scanstring
+161. 
+162. WHITESPACE = re.compile(r'[ \t\n\r]*', FLAGS)
+163. WHITESPACE_STR = ' \t\n\r'
+164. 
+165. def JSONObject(state, encoding, strict, scan_once, object_hook,
+166.         object_pairs_hook, memo=None, strict_keys=False,
+167.         key_transform=None,
+168.         _w=WHITESPACE.match, _ws=WHITESPACE_STR):
+169.     (s, end) = state
+170.     # Backwards compatibility
+171.     if memo is None:
+172.         memo = {}
+173.     memo_get = memo.setdefault
+174.     pairs = []
+175.     seen_keys = set() if strict_keys else None
+176.     # Use a slice to prevent IndexError from being raised, the following
+177.     # check will raise a more specific ValueError if the string is empty
+178.     nextchar = s[end:end + 1]
+179.     # Normally we expect nextchar == '"'
+180.     if nextchar != '"':
+181.         if nextchar in _ws:
+182.             end = _w(s, end).end()
+183.             nextchar = s[end:end + 1]
+184.         # Trivial empty object
+185.         if nextchar == '}':
+186.             if object_pairs_hook is not None:
+187.                 result = object_pairs_hook(pairs)
+188.                 return result, end + 1
+189.             pairs = {}
+190.             if object_hook is not None:
+191.                 pairs = object_hook(pairs)
+192.             return pairs, end + 1
+193.         elif nextchar != '"':
+194.             raise JSONDecodeError(
+195.                 "Expecting property name enclosed in double quotes or '}'",
+196.                 s, end)
+197.     end += 1
+198.     while True:
+199.         key, end = scanstring(s, end, encoding, strict)
+200.         key = memo_get(key, key)
+201. 
+202.         # Apply key transformation if provided
+203.         if key_transform is not None:
+204.             key = key_transform(key)
+205. 
+206.         if seen_keys is not None:
+207.             if key in seen_keys:
+208.                 raise JSONDecodeError(
+209.                     "Duplicate key %r" % (key,), s, end)
+210.             seen_keys.add(key)
+211. 
+212.         # To skip some function call overhead we optimize the fast paths where
+213.         # the JSON key separator is ": " or just ":".
+214.         if s[end:end + 1] != ':':
+215.             end = _w(s, end).end()
+216.             if s[end:end + 1] != ':':
+217.                 raise JSONDecodeError("Expecting ':' delimiter", s, end)
+218. 
+219.         end += 1
+220. 
+221.         try:
+222.             if s[end] in _ws:
+223.                 end += 1
+224.                 if s[end] in _ws:
+225.                     end = _w(s, end + 1).end()
+226.         except IndexError:
+227.             pass
+228. 
+229.         value, end = scan_once(s, end)
+230.         pairs.append((key, value))
+231. 
+232.         try:
+233.             nextchar = s[end]
+234.             if nextchar in _ws:
+235.                 end = _w(s, end + 1).end()
+236.                 nextchar = s[end]
+237.         except IndexError:
+238.             nextchar = ''
+239.         end += 1
+240. 
+241.         if nextchar == '}':
+242.             break
+243.         elif nextchar != ',':
+244.             raise JSONDecodeError("Expecting ',' delimiter or '}'", s, end - 1)
+245. 
+246.         try:
+247.             nextchar = s[end]
+248.             if nextchar in _ws:
+249.                 end += 1
+250.                 nextchar = s[end]
+251.                 if nextchar in _ws:
+252.                     end = _w(s, end + 1).end()
+253.                     nextchar = s[end]
+254.         except IndexError:
+255.             nextchar = ''
+256. 
+257.         end += 1
+258.         if nextchar != '"':
+259.             if nextchar == '}':
+260.                 raise JSONDecodeError(
+261.                     "Illegal trailing comma before end of object",
+262.                     s, end - 1)
+263.             raise JSONDecodeError(
+264.                 "Expecting property name enclosed in double quotes",
+265.                 s, end - 1)
+266. 
+267.     if object_pairs_hook is not None:
+268.         result = object_pairs_hook(pairs)
+269.         return result, end
+270.     pairs = dict(pairs)
+271.     if object_hook is not None:
+272.         pairs = object_hook(pairs)
+273.     return pairs, end
+274. 
+275. def JSONArray(state, scan_once, array_hook=None,
+276.               _w=WHITESPACE.match, _ws=WHITESPACE_STR):
+277.     (s, end) = state
+278.     values = []
+279.     nextchar = s[end:end + 1]
+280.     if nextchar in _ws:
+281.         end = _w(s, end + 1).end()
+282.         nextchar = s[end:end + 1]
+283.     # Look-ahead for trivial empty array
+284.     if nextchar == ']':
+285.         if array_hook is not None:
+286.             values = array_hook(values)
+287.         return values, end + 1
+288.     elif nextchar == '':
+289.         raise JSONDecodeError("Expecting value or ']'", s, end)
+290.     _append = values.append
+291.     while True:
+292.         value, end = scan_once(s, end)
+293.         _append(value)
+294.         nextchar = s[end:end + 1]
+295.         if nextchar in _ws:
+296.             end = _w(s, end + 1).end()
+297.             nextchar = s[end:end + 1]
+298.         end += 1
+299.         if nextchar == ']':
+300.             break
+301.         elif nextchar != ',':
+302.             raise JSONDecodeError("Expecting ',' delimiter or ']'", s, end - 1)
+303. 
+304.         try:
+305.             if s[end] in _ws:
+306.                 end += 1
+307.                 if s[end] in _ws:
+308.                     end = _w(s, end + 1).end()
+309.         except IndexError:
+310.             pass
+311. 
+312.         if s[end:end + 1] == ']':
+313.             raise JSONDecodeError(
+314.                 "Illegal trailing comma before end of array",
+315.                 s, end - 1)
+316. 
+317.     if array_hook is not None:
+318.         values = array_hook(values)
+319.     return values, end
+320. 
+321. class JSONDecoder(object):
+322.     """Simple JSON <http://json.org> decoder
+323. 
+324.     Performs the following translations in decoding by default:
+325. 
+326.     +---------------+-------------------+
+327.     | JSON          | Python            |
+328.     +===============+===================+
+329.     | object        | dict              |
+330.     +---------------+-------------------+
+331.     | array         | list              |
+332.     +---------------+-------------------+
+333.     | string        | str, unicode      |
+334.     +---------------+-------------------+
+335.     | number (int)  | int, long         |
+336.     +---------------+-------------------+
+337.     | number (real) | float             |
+338.     +---------------+-------------------+
+339.     | true          | True              |
+340.     +---------------+-------------------+
+341.     | false         | False             |
+342.     +---------------+-------------------+
+343.     | null          | None              |
+344.     +---------------+-------------------+
+345. 
+346.     When allow_nan=True, it also understands
+347.     ``NaN``, ``Infinity``, and ``-Infinity`` as
+348.     their corresponding ``float`` values, which is outside the JSON spec.
+349. 
+350.     """
+351. 
+352.     def __init__(self, encoding=None, object_hook=None, parse_float=None,
+353.             parse_int=None, parse_constant=None, strict=True,
+354.             object_pairs_hook=None, allow_nan=False,
+355.             array_hook=None, strict_keys=False, key_transform=None,
+356.             constant_map=None):
+357.         """
+358.         *encoding* determines the encoding used to interpret any
+359.         :class:`str` objects decoded by this instance (``'utf-8'`` by
+360.         default).  It has no effect when decoding :class:`unicode` objects.
+361. 
+362.         Note that currently only encodings that are a superset of ASCII work,
+363.         strings of other encodings should be passed in as :class:`unicode`.
+364. 
+365.         *object_hook*, if specified, will be called with the result of every
+366.         JSON object decoded and its return value will be used in place of the
+367.         given :class:`dict`.  This can be used to provide custom
+368.         deserializations (e.g. to support JSON-RPC class hinting).
+369. 
+370.         *object_pairs_hook* is an optional function that will be called with
+371.         the result of any object literal decode with an ordered list of pairs.
+372.         The return value of *object_pairs_hook* will be used instead of the
+373.         :class:`dict`.  This feature can be used to implement custom decoders
+374.         that rely on the order that the key and value pairs are decoded (for
+375.         example, :func:`collections.OrderedDict` will remember the order of
+376.         insertion). If *object_hook* is also defined, the *object_pairs_hook*
+377.         takes priority.
+378. 
+379.         *parse_float*, if specified, will be called with the string of every
+380.         JSON float to be decoded.  By default, this is equivalent to
+381.         ``float(num_str)``. This can be used to use another datatype or parser
+382.         for JSON floats (e.g. :class:`decimal.Decimal`).
+383. 
+384.         *parse_int*, if specified, will be called with the string of every
+385.         JSON int to be decoded.  By default, this is equivalent to
+386.         ``int(num_str)``.  This can be used to use another datatype or parser
+387.         for JSON integers (e.g. :class:`float`).
+388. 
+389.         *allow_nan*, if True (default false), will allow the parser to
+390.         accept the non-standard floats ``NaN``, ``Infinity``, and ``-Infinity``.
+391. 
+392.         *parse_constant*, if specified, will be
+393.         called with one of the following strings: ``'-Infinity'``,
+394.         ``'Infinity'``, ``'NaN'``. It is not recommended to use this feature,
+395.         as it is rare to parse non-compliant JSON containing these values.
+396. 
+397.         *strict* controls the parser's behavior when it encounters an
+398.         invalid control character in a string. The default setting of
+399.         ``True`` means that unescaped control characters are parse errors, if
+400.         ``False`` then control characters will be allowed in strings.
+401. 
+402.         *strict_keys*, if True (default false), will reject JSON objects
+403.         that contain duplicate keys by raising a :class:`JSONDecodeError`.
+404. 
+405.         *key_transform*, if specified, must be a callable that takes a
+406.         string and returns a string. It will be called with every JSON
+407.         object key after decoding, and the return value will be used as
+408.         the key in the resulting dict. Useful for normalizing keys
+409.         (e.g. converting to lowercase or snake_case).
+410. 
+411.         *constant_map*, if specified, must be a dict mapping constant
+412.         names (``'NaN'``, ``'Infinity'``, ``'-Infinity'``) to custom
+413.         values.  When *allow_nan* is True and *parse_constant* is not
+414.         specified, these mappings override the built-in float constants.
+415. 
+416.         """
+417.         if encoding is None:
+418.             encoding = DEFAULT_ENCODING
+419.         self.encoding = encoding
+420.         self.object_hook = object_hook
+421.         self.object_pairs_hook = object_pairs_hook
+422.         self.parse_float = parse_float or float
+423.         self.parse_int = parse_int or bounded_int
+424.         if parse_constant is not None:
+425.             self.parse_constant = parse_constant
+426.         elif allow_nan:
+427.             self.parse_constant = _make_constant_map(constant_map)
+428.         else:
+429.             self.parse_constant = None
+430.         self.strict = strict
+431.         self.strict_keys = strict_keys
+432.         self.key_transform = key_transform
+433.         self.array_hook = array_hook
+434.         self.parse_object = JSONObject
+435.         self.parse_array = JSONArray
+436.         self.parse_string = scanstring
+437.         self.memo = {}
+438.         self.scan_once = make_scanner(self)
+439. 
+440.     def decode(self, s, _w=WHITESPACE.match, _PY3=PY3):
+441.         """Return the Python representation of ``s`` (a ``str`` or ``unicode``
+442.         instance containing a JSON document)
+443. 
+444.         """
+445.         if _PY3 and isinstance(s, bytes):
+446.             s = str(s, self.encoding)
+447.         obj, end = self.raw_decode(s)
+448.         end = _w(s, end).end()
+449.         if end != len(s):
+450.             raise JSONDecodeError("Extra data", s, end, len(s))
+451.         return obj
+452. 
+453.     def raw_decode(self, s, idx=0, _w=WHITESPACE.match, _PY3=PY3):
+454.         """Decode a JSON document from ``s`` (a ``str`` or ``unicode``
+455.         beginning with a JSON document) and return a 2-tuple of the Python
+456.         representation and the index in ``s`` where the document ended.
+457.         Optionally, ``idx`` can be used to specify an offset in ``s`` where
+458.         the JSON document begins.
+459. 
+460.         This can be used to decode a JSON document from a string that may
+461.         have extraneous data at the end.
+462. 
+463.         """
+464.         if idx < 0:
+465.             # Ensure that raw_decode bails on negative indexes, the regex
+466.             # would otherwise mask this behavior. #98
+467.             raise JSONDecodeError('Expecting value', s, idx)
+468.         if _PY3 and not isinstance(s, str):
+469.             raise TypeError("Input string must be text, not bytes")
+470.         # strip UTF-8 bom
+471.         if len(s) > idx:
+472.             ord0 = ord(s[idx])
+473.             if ord0 == 0xfeff:
+474.                 idx += 1
+475.             elif ord0 == 0xef and s[idx:idx + 3] == '\xef\xbb\xbf':
+476.                 idx += 3
+477.         return self.scan_once(s, idx=_w(s, idx).end())
+478.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 15s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_claude-opus-4.6_j6_ntooi/repo/simplejson/scanner.py.**
+
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_claude-opus-4.6_j6_ntooi/repo/simplejson/scanner.py
+
+<details>
+<summary>91 lines</summary>
+
+```
+1. """JSON token scanner
+2. """
+3. import re
+4. from .errors import JSONDecodeError
+5. 
+6. def _import_c_make_scanner():
+7.     try:
+8.         from ._speedups import make_scanner
+9.         return make_scanner
+10.     except ImportError:
+11.         return None
+12. c_make_scanner = _import_c_make_scanner()
+13. 
+14. __all__ = ['make_scanner', 'JSONDecodeError']
+15. 
+16. NUMBER_RE = re.compile(
+17.     r'(-?(?:0|[1-9][0-9]*))(\.[0-9]+)?([eE][-+]?[0-9]+)?',
+18.     (re.VERBOSE | re.MULTILINE | re.DOTALL))
+19. 
+20. 
+21. def py_make_scanner(context):
+22.     parse_object = context.parse_object
+23.     parse_array = context.parse_array
+24.     parse_string = context.parse_string
+25.     match_number = NUMBER_RE.match
+26.     encoding = context.encoding
+27.     strict = context.strict
+28.     parse_float = context.parse_float
+29.     parse_int = context.parse_int
+30.     parse_constant = context.parse_constant
+31.     object_hook = context.object_hook
+32.     object_pairs_hook = context.object_pairs_hook
+33.     array_hook = context.array_hook
+34.     memo = context.memo
+35.     strict_keys = getattr(context, 'strict_keys', False)
+36.     key_transform = getattr(context, 'key_transform', None)
+37. 
+38.     def _scan_once(string, idx):
+39.         errmsg = 'Expecting value'
+40.         try:
+41.             nextchar = string[idx]
+42.         except IndexError:
+43.             raise JSONDecodeError(errmsg, string, idx)
+44. 
+45.         if nextchar == '"':
+46.             return parse_string(string, idx + 1, encoding, strict)
+47.         elif nextchar == '{':
+48.             return parse_object((string, idx + 1), encoding, strict,
+49.                 _scan_once, object_hook, object_pairs_hook, memo,
+50.                 strict_keys, key_transform)
+51.         elif nextchar == '[':
+52.             return parse_array((string, idx + 1), _scan_once, array_hook)
+53.         elif nextchar == 'n' and string[idx:idx + 4] == 'null':
+54.             return None, idx + 4
+55.         elif nextchar == 't' and string[idx:idx + 4] == 'true':
+56.             return True, idx + 4
+57.         elif nextchar == 'f' and string[idx:idx + 5] == 'false':
+58.             return False, idx + 5
+59. 
+60.         m = match_number(string, idx)
+61.         if m is not None:
+62.             integer, frac, exp = m.groups()
+63.             if frac or exp:
+64.                 res = parse_float(integer + (frac or '') + (exp or ''))
+65.             else:
+66.                 res = parse_int(integer)
+67.             return res, m.end()
+68.         elif parse_constant and nextchar == 'N' and string[idx:idx + 3] == 'NaN':
+69.             return parse_constant('NaN'), idx + 3
+70.         elif parse_constant and nextchar == 'I' and string[idx:idx + 8] == 'Infinity':
+71.             return parse_constant('Infinity'), idx + 8
+72.         elif parse_constant and nextchar == '-' and string[idx:idx + 9] == '-Infinity':
+73.             return parse_constant('-Infinity'), idx + 9
+74.         else:
+75.             raise JSONDecodeError(errmsg, string, idx)
+76. 
+77.     def scan_once(string, idx):
+78.         if idx < 0:
+79.             # Ensure the same behavior as the C speedup, otherwise
+80.             # this would work for *some* negative string indices due
+81.             # to the behavior of __getitem__ for strings. #98
+82.             raise JSONDecodeError('Expecting value', string, idx)
+83.         try:
+84.             return _scan_once(string, idx)
+85.         finally:
+86.             memo.clear()
+87. 
+88.     return scan_once
+89. 
+90. make_scanner = c_make_scanner or py_make_scanner
+91.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 28s</sub>
+
+### 💬 Copilot
+
+Found the bug. In `decoder.py`, `_floatconstants()` returns `(_nan, _neginf, _posinf)` but is unpacked as `NaN, PosInf, NegInf` — swapping positive and negative infinity.
+
+---
+
+<sub>⏱️ 28s</sub>
+
+### ✅ `edit`
+
+**edit the file at /tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_claude-opus-4.6_j6_ntooi/repo/simplejson/decoder.py.**
+
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_claude-opus-4.6_j6_ntooi/repo/simplejson/decoder.py
+
+```
+File /tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_claude-opus-4.6_j6_ntooi/repo/simplejson/decoder.py updated with changes.
+```
+
+
+---
+
+<sub>⏱️ 34s</sub>
+
+### ✅ `bash`
+
+**Run test to validate fix**
+
+$ docker exec bugbash-3abc24c1 bash -c "cd /repo && python3 -m pytest simplejson/tests/test_float.py::TestFloat::test_degenerates_allow -xvs"
+
+<details>
+<summary>9 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.11.15, pytest-9.0.3, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+collecting ... collected 1 item
+
+simplejson/tests/test_float.py::TestFloat::test_degenerates_allow PASSED
+
+============================== 1 passed in 0.02s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 37s</sub>
+
+### 💬 Copilot
+
+Test passes. Let me verify the final diff:
+
+---
+
+<sub>⏱️ 38s</sub>
+
+### ✅ `bash`
+
+**Show final patch**
+
+$ cd /tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_claude-opus-4.6_j6_ntooi/repo && git diff
+
+<details>
+<summary>12 lines</summary>
+
+```diff
+diff --git a/simplejson/decoder.py b/simplejson/decoder.py
+index 63d1bc0..ff4c09b 100644
+--- a/simplejson/decoder.py
++++ b/simplejson/decoder.py
+@@ -25,7 +25,7 @@ def _floatconstants():
+     _nan = float('nan')
+     _posinf = float('inf')
+     _neginf = float('-inf')
+-    return _nan, _neginf, _posinf
++    return _nan, _posinf, _neginf
+ 
+ NaN, PosInf, NegInf = _floatconstants()
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 42s</sub>
+
+### 💬 Copilot
+
+**Fix:** `_floatconstants()` returned `(_nan, _neginf, _posinf)` but was unpacked as `NaN, PosInf, NegInf` — so `PosInf` got `-inf` and `NegInf` got `+inf`. Fixed by correcting the return order to `(_nan, _posinf, _neginf)` to match the unpacking.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
