@@ -1,0 +1,1230 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `030b3c51-a071-4cd0-b52d-81e5b66d799e`  
+> - **Started:** 4/22/2026, 5:34:06 AM  
+> - **Duration:** 1m 0s  
+> - **Exported:** 4/22/2026, 5:35:07 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_21f894dc.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 7s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_21f894dc.txt.**
+
+/tmp/prompt_21f894dc.txt
+
+<details>
+<summary>51 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: simplejson/simplejson
+7. - Local repo: /tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo  (read & edit files here)
+8. - Docker container: bugbash-0c7d0eb3  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## Infinity values decoded with wrong sign after recent upgrade
+12. 
+13. Hi, I just upgraded to the latest simplejson and I'm seeing really strange behavior when working with Infinity values in my data pipeline.
+14. 
+15. Basically I have a scientific computing application that serializes measurement data containing occasional infinity values (e.g., sensor overflow). I use `allow_nan=True` for both encoding and decoding. After upgrading, my downstream consumers started complaining that overflow readings that should be positive infinity are showing up as negative infinity, and vice versa.
+16. 
+17. Encoding seems to work fine — when I dump `float('inf')` it still produces the string `Infinity` in the JSON output, which looks correct. But when I load that JSON back, the value comes back with the wrong sign. So a round trip through JSON flips the sign of infinite values.
+18. 
+19. This is causing real issues because our monitoring system interprets negative infinity as an underflow condition and triggers different alerts than positive infinity overflow. We had to roll back the upgrade for now.
+20. 
+21. I'm wondering if this could be a platform issue? I'm on Python 3.11 on Linux x86_64. Or maybe something changed in how the library handles special float values internally? It worked fine on the previous version.
+22. 
+23. Any help appreciated, this is blocking our deployment.
+24. 
+25. ## Setup (if needed)
+26. ```bash
+27. docker exec bugbash-0c7d0eb3 bash -c "cd /repo && pip install -e ."
+28. ```
+29. 
+30. ## Testing
+31. Files are bind-mounted — edits in /tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo are immediately visible
+32. in the container. No sync step is needed.
+33. ```bash
+34. docker exec bugbash-0c7d0eb3 bash -c "cd /repo && python3 -m pytest simplejson/tests/test_float.py::TestFloat::test_degenerates_allow -xvs"
+35. ```
+36. 
+37. ## Workflow
+38. 1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo.
+39.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+40. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+41. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo.
+42. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+43.    docker exec bugbash-0c7d0eb3 bash -c "cd /repo && python3 -m pytest simplejson/tests/test_float.py::TestFloat::test_degenerates_allow -xvs"
+44. 5. **Iterate** until all tests pass.
+45. 6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo && git diff` to output the final patch.
+46. 
+47. IMPORTANT:
+48. - Only modify files necessary to fix the bug.
+49. - Do NOT refactor or change unrelated code.
+50. - Ensure ALL existing tests still pass.
+51.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 15s</sub>
+
+### 💬 Copilot
+
+I’ve got the issue brief; next I’m tracing where special float constants are parsed so I can patch the sign handling at the source.
+
+---
+
+<sub>⏱️ 15s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "Infinity|allow_nan|parse_constant|NaN|inf",
+  "path": "/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson",
+  "output_mode": "content",
+  "glob": "*.py",
+  "-n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>6 lines</summary>
+
+```
+Output too large to read at once (25.9 KB). Saved to: /tmp/copilot-tool-output-1776836061567-v80iyw.txt
+Consider using tools like grep (for searching), head/tail (for viewing start/end), view with view_range (for specific sections), or jq (for JSON) to examine portions of the output.
+
+Preview (first 500 chars):
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/compat.py:5:if sys.version_info[0] < 3:
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/scanner.py:30:    parse_constant = context.parse_constant
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/scanner.py:68:        elif parse_constant and nextc
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 15s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "Infinity|allow_nan|parse_constant|NaN|inf",
+  "path": "/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson",
+  "output_mode": "content",
+  "glob": "*.c",
+  "-n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>35 lines</summary>
+
+```
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/_speedups.c:112:    PyObject *JSON_Infinity;
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/_speedups.c:113:    PyObject *JSON_NegInfinity;
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/_speedups.c:114:    PyObject *JSON_NaN;
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/_speedups.c:244:    PyObject *parse_constant;
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/_speedups.c:263:    X(parse_constant)                 \
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/_speedups.c:274:    {"parse_constant", Py_T_OBJECT_EX, offsetof(PyScannerObject, parse_constant), READONLY, "parse_constant"},
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/_speedups.c:2190:_parse_constant(PyScannerObject *s, PyObject *pystr, PyObject *constant,
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/_speedups.c:2194:       that was found ("NaN", "Infinity", "-Infinity"). Returns the
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/_speedups.c:2195:       result of s->parse_constant(constant). */
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/_speedups.c:2197:    if (s->parse_constant == Py_None) {
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/_speedups.c:2203:    rval = PyObject_CallOneArg(s->parse_constant, constant);
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/_speedups.c:2424:    LOAD_ATTR(parse_constant, "parse_constant");
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/_speedups.c:2512:        "allow_nan",
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/_speedups.c:2528:    PyObject *item_separator, *sort_keys, *skipkeys, *allow_nan, *key_memo;
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/_speedups.c:2548:        "O"  /* allow_nan */
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/_speedups.c:2564:        &sort_keys, &skipkeys, &allow_nan, &key_memo, &use_decimal,
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/_speedups.c:2625:    is_true = PyObject_IsTrue(allow_nan);
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/_speedups.c:2793:            Py_INCREF(state->JSON_Infinity);
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/_speedups.c:2794:            return state->JSON_Infinity;
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/_speedups.c:2797:            Py_INCREF(state->JSON_NegInfinity);
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/_speedups.c:2798:            return state->JSON_NegInfinity;
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/_speedups.c:2801:            Py_INCREF(state->JSON_NaN);
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/_speedups.c:2802:            return state->JSON_NaN;
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/_speedups.c:3499:    Py_CLEAR(state->JSON_Infinity);
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/_speedups.c:3500:    Py_CLEAR(state->JSON_NegInfinity);
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/_speedups.c:3501:    Py_CLEAR(state->JSON_NaN);
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/_speedups.c:3538:    state->JSON_NaN = JSON_InternFromString("NaN");
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/_speedups.c:3539:    if (state->JSON_NaN == NULL)
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/_speedups.c:3541:    state->JSON_Infinity = JSON_InternFromString("Infinity");
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/_speedups.c:3542:    if (state->JSON_Infinity == NULL)
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/_speedups.c:3544:    state->JSON_NegInfinity = JSON_InternFromString("-Infinity");
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/_speedups.c:3545:    if (state->JSON_NegInfinity == NULL)
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/_speedups.c:3689:    Py_VISIT(state->JSON_Infinity);
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/_speedups.c:3690:    Py_VISIT(state->JSON_NegInfinity);
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/_speedups.c:3691:    Py_VISIT(state->JSON_NaN);
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 15s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "Infinity|allow_nan|parse_constant|NaN|inf",
+  "path": "/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson",
+  "output_mode": "content",
+  "glob": "*.h",
+  "-n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>6 lines</summary>
+
+```
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/_speedups_scan.h:504:            /* NaN */
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/_speedups_scan.h:508:                rval = _parse_constant(s, pystr, state->JSON_NaN, idx, next_idx_ptr);
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/_speedups_scan.h:514:            /* Infinity */
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/_speedups_scan.h:523:                rval = _parse_constant(s, pystr, state->JSON_Infinity, idx, next_idx_ptr);
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/_speedups_scan.h:529:            /* -Infinity */
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/_speedups_scan.h:539:                rval = _parse_constant(s, pystr, state->JSON_NegInfinity, idx, next_idx_ptr);
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 16s</sub>
+
+### ✅ `bash`
+
+**Run baseline targeted test in container**
+
+$ cd /tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo && docker exec bugbash-0c7d0eb3 bash -lc 'cd /repo && python3 -m pytest simplejson/tests/test_float.py::TestFloat::test_degenerates_allow -xvs'
+
+<details>
+<summary>20 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.11.15, pytest-9.0.3, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+collecting ... collected 1 item
+
+simplejson/tests/test_float.py::TestFloat::test_degenerates_allow FAILED
+
+=================================== FAILURES ===================================
+_______________________ TestFloat.test_degenerates_allow _______________________
+
+self = <simplejson.tests.test_float.TestFloat testMethod=test_degenerates_allow>
+
+    def test_degenerates_allow(self):
+        for inf in (PosInf, NegInf):
+>           self.assertEqual(json.loads(json.dumps(inf, allow_nan=True), allow_nan=True), inf)
+E           AssertionError: inf != -inf
+
+simplejson/tests/test_float.py:11: AssertionError
+=========================== short test summary info ============================
+FAILED simplejson/tests/test_float.py::TestFloat::test_degenerates_allow - As...
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 0.04s ===============================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 21s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/scanner.py.**
+
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/scanner.py (lines 1-140)
+
+<details>
+<summary>91 lines</summary>
+
+```
+1. """JSON token scanner
+2. """
+3. import re
+4. from .errors import JSONDecodeError
+5. 
+6. def _import_c_make_scanner():
+7.     try:
+8.         from ._speedups import make_scanner
+9.         return make_scanner
+10.     except ImportError:
+11.         return None
+12. c_make_scanner = _import_c_make_scanner()
+13. 
+14. __all__ = ['make_scanner', 'JSONDecodeError']
+15. 
+16. NUMBER_RE = re.compile(
+17.     r'(-?(?:0|[1-9][0-9]*))(\.[0-9]+)?([eE][-+]?[0-9]+)?',
+18.     (re.VERBOSE | re.MULTILINE | re.DOTALL))
+19. 
+20. 
+21. def py_make_scanner(context):
+22.     parse_object = context.parse_object
+23.     parse_array = context.parse_array
+24.     parse_string = context.parse_string
+25.     match_number = NUMBER_RE.match
+26.     encoding = context.encoding
+27.     strict = context.strict
+28.     parse_float = context.parse_float
+29.     parse_int = context.parse_int
+30.     parse_constant = context.parse_constant
+31.     object_hook = context.object_hook
+32.     object_pairs_hook = context.object_pairs_hook
+33.     array_hook = context.array_hook
+34.     memo = context.memo
+35.     strict_keys = getattr(context, 'strict_keys', False)
+36.     key_transform = getattr(context, 'key_transform', None)
+37. 
+38.     def _scan_once(string, idx):
+39.         errmsg = 'Expecting value'
+40.         try:
+41.             nextchar = string[idx]
+42.         except IndexError:
+43.             raise JSONDecodeError(errmsg, string, idx)
+44. 
+45.         if nextchar == '"':
+46.             return parse_string(string, idx + 1, encoding, strict)
+47.         elif nextchar == '{':
+48.             return parse_object((string, idx + 1), encoding, strict,
+49.                 _scan_once, object_hook, object_pairs_hook, memo,
+50.                 strict_keys, key_transform)
+51.         elif nextchar == '[':
+52.             return parse_array((string, idx + 1), _scan_once, array_hook)
+53.         elif nextchar == 'n' and string[idx:idx + 4] == 'null':
+54.             return None, idx + 4
+55.         elif nextchar == 't' and string[idx:idx + 4] == 'true':
+56.             return True, idx + 4
+57.         elif nextchar == 'f' and string[idx:idx + 5] == 'false':
+58.             return False, idx + 5
+59. 
+60.         m = match_number(string, idx)
+61.         if m is not None:
+62.             integer, frac, exp = m.groups()
+63.             if frac or exp:
+64.                 res = parse_float(integer + (frac or '') + (exp or ''))
+65.             else:
+66.                 res = parse_int(integer)
+67.             return res, m.end()
+68.         elif parse_constant and nextchar == 'N' and string[idx:idx + 3] == 'NaN':
+69.             return parse_constant('NaN'), idx + 3
+70.         elif parse_constant and nextchar == 'I' and string[idx:idx + 8] == 'Infinity':
+71.             return parse_constant('Infinity'), idx + 8
+72.         elif parse_constant and nextchar == '-' and string[idx:idx + 9] == '-Infinity':
+73.             return parse_constant('-Infinity'), idx + 9
+74.         else:
+75.             raise JSONDecodeError(errmsg, string, idx)
+76. 
+77.     def scan_once(string, idx):
+78.         if idx < 0:
+79.             # Ensure the same behavior as the C speedup, otherwise
+80.             # this would work for *some* negative string indices due
+81.             # to the behavior of __getitem__ for strings. #98
+82.             raise JSONDecodeError('Expecting value', string, idx)
+83.         try:
+84.             return _scan_once(string, idx)
+85.         finally:
+86.             memo.clear()
+87. 
+88.     return scan_once
+89. 
+90. make_scanner = c_make_scanner or py_make_scanner
+91.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 21s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/_speedups_scan.h.**
+
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/_speedups_scan.h (lines 500-545)
+
+<details>
+<summary>46 lines</summary>
+
+```
+500.             else
+501.                 fallthrough = 1;
+502.             break;
+503.         case 'N':
+504.             /* NaN */
+505.             if ((idx + 2 < length)
+506.                 && JSON_SCAN_READ(idx + 1) == 'a'
+507.                 && JSON_SCAN_READ(idx + 2) == 'N') {
+508.                 rval = _parse_constant(s, pystr, state->JSON_NaN, idx, next_idx_ptr);
+509.             }
+510.             else
+511.                 fallthrough = 1;
+512.             break;
+513.         case 'I':
+514.             /* Infinity */
+515.             if ((idx + 7 < length)
+516.                 && JSON_SCAN_READ(idx + 1) == 'n'
+517.                 && JSON_SCAN_READ(idx + 2) == 'f'
+518.                 && JSON_SCAN_READ(idx + 3) == 'i'
+519.                 && JSON_SCAN_READ(idx + 4) == 'n'
+520.                 && JSON_SCAN_READ(idx + 5) == 'i'
+521.                 && JSON_SCAN_READ(idx + 6) == 't'
+522.                 && JSON_SCAN_READ(idx + 7) == 'y') {
+523.                 rval = _parse_constant(s, pystr, state->JSON_Infinity, idx, next_idx_ptr);
+524.             }
+525.             else
+526.                 fallthrough = 1;
+527.             break;
+528.         case '-':
+529.             /* -Infinity */
+530.             if ((idx + 8 < length)
+531.                 && JSON_SCAN_READ(idx + 1) == 'I'
+532.                 && JSON_SCAN_READ(idx + 2) == 'n'
+533.                 && JSON_SCAN_READ(idx + 3) == 'f'
+534.                 && JSON_SCAN_READ(idx + 4) == 'i'
+535.                 && JSON_SCAN_READ(idx + 5) == 'n'
+536.                 && JSON_SCAN_READ(idx + 6) == 'i'
+537.                 && JSON_SCAN_READ(idx + 7) == 't'
+538.                 && JSON_SCAN_READ(idx + 8) == 'y') {
+539.                 rval = _parse_constant(s, pystr, state->JSON_NegInfinity, idx, next_idx_ptr);
+540.             }
+541.             else
+542.                 fallthrough = 1;
+543.             break;
+544.         default:
+545.             fallthrough = 1;
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 21s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/_speedups.c.**
+
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/_speedups.c (lines 3528-3550)
+
+<details>
+<summary>23 lines</summary>
+
+```
+3528.    fields in state have already been populated. */
+3529. static int
+3530. init_speedups_state(_speedups_state *state, PyObject *module)
+3531. {
+3532.     /* Release any prior values. A no-op on the first call (fields are
+3533.      * already NULL from per-module zeroed storage on 3.13+ or from the
+3534.      * static BSS on older versions); on reload this releases the
+3535.      * previous references to avoid a refcount leak. */
+3536.     reset_speedups_state_constants(state);
+3537. 
+3538.     state->JSON_NaN = JSON_InternFromString("NaN");
+3539.     if (state->JSON_NaN == NULL)
+3540.         return -1;
+3541.     state->JSON_Infinity = JSON_InternFromString("Infinity");
+3542.     if (state->JSON_Infinity == NULL)
+3543.         return -1;
+3544.     state->JSON_NegInfinity = JSON_InternFromString("-Infinity");
+3545.     if (state->JSON_NegInfinity == NULL)
+3546.         return -1;
+3547. #if PY_MAJOR_VERSION >= 3
+3548.     state->JSON_EmptyUnicode = PyUnicode_New(0, 127);
+3549. #else
+3550.     state->JSON_EmptyStr = PyString_FromString("");
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 21s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/_speedups.c.**
+
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/_speedups.c (lines 2188-2208)
+
+<details>
+<summary>21 lines</summary>
+
+```
+2188. 
+2189. static PyObject *
+2190. _parse_constant(PyScannerObject *s, PyObject *pystr, PyObject *constant,
+2191.                 Py_ssize_t idx, Py_ssize_t *next_idx_ptr)
+2192. {
+2193.     /* Read a JSON constant from pystr. `constant` is the Python string
+2194.        that was found ("NaN", "Infinity", "-Infinity"). Returns the
+2195.        result of s->parse_constant(constant). */
+2196.     PyObject *rval;
+2197.     if (s->parse_constant == Py_None) {
+2198.         raise_errmsg(get_speedups_state(s->module_ref),
+2199.                      ERR_EXPECTING_VALUE, pystr, idx);
+2200.         return NULL;
+2201.     }
+2202. 
+2203.     rval = PyObject_CallOneArg(s->parse_constant, constant);
+2204.     idx += PyString_GET_SIZE(constant);
+2205.     *next_idx_ptr = idx;
+2206.     return rval;
+2207. }
+2208.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 27s</sub>
+
+### 💬 Copilot
+
+The Python scanner looks correct, so I’m checking the decoder’s constant map and the C-extension wiring—that’s the likely place a recent upgrade could have flipped the Infinity mapping.
+
+---
+
+<sub>⏱️ 27s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "parse_constant|Infinity|NegInfinity|PosInf|_CONSTANTS|allow_nan",
+  "path": "/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson",
+  "output_mode": "content",
+  "glob": "decoder.py",
+  "-n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>23 lines</summary>
+
+```
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/decoder.py:30:NaN, PosInf, NegInf = _floatconstants()
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/decoder.py:32:_CONSTANTS = {
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/decoder.py:33:    '-Infinity': NegInf,
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/decoder.py:34:    'Infinity': PosInf,
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/decoder.py:42:    (``'NaN'``, ``'Infinity'``, ``'-Infinity'``) to the values they should
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/decoder.py:47:        return _CONSTANTS.__getitem__
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/decoder.py:48:    merged = dict(_CONSTANTS)
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/decoder.py:346:    When allow_nan=True, it also understands
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/decoder.py:347:    ``NaN``, ``Infinity``, and ``-Infinity`` as
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/decoder.py:353:            parse_int=None, parse_constant=None, strict=True,
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/decoder.py:354:            object_pairs_hook=None, allow_nan=False,
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/decoder.py:389:        *allow_nan*, if True (default false), will allow the parser to
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/decoder.py:390:        accept the non-standard floats ``NaN``, ``Infinity``, and ``-Infinity``.
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/decoder.py:392:        *parse_constant*, if specified, will be
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/decoder.py:393:        called with one of the following strings: ``'-Infinity'``,
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/decoder.py:394:        ``'Infinity'``, ``'NaN'``. It is not recommended to use this feature,
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/decoder.py:412:        names (``'NaN'``, ``'Infinity'``, ``'-Infinity'``) to custom
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/decoder.py:413:        values.  When *allow_nan* is True and *parse_constant* is not
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/decoder.py:424:        if parse_constant is not None:
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/decoder.py:425:            self.parse_constant = parse_constant
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/decoder.py:426:        elif allow_nan:
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/decoder.py:427:            self.parse_constant = _make_constant_map(constant_map)
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/decoder.py:429:            self.parse_constant = None
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 27s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/decoder.py.**
+
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/decoder.py (lines 1-140)
+
+<details>
+<summary>140 lines</summary>
+
+```
+1. """Implementation of JSONDecoder
+2. """
+3. from __future__ import absolute_import
+4. import re
+5. import sys
+6. from .compat import PY3, unichr
+7. from .scanner import make_scanner, JSONDecodeError
+8. 
+9. 
+10. def _import_c_scanstring():
+11.     try:
+12.         from ._speedups import scanstring
+13.         return scanstring
+14.     except ImportError:
+15.         return None
+16. c_scanstring = _import_c_scanstring()
+17. 
+18. # NOTE (3.1.0): JSONDecodeError may still be imported from this module for
+19. # compatibility, but it was never in the __all__
+20. __all__ = ['JSONDecoder']
+21. 
+22. FLAGS = re.VERBOSE | re.MULTILINE | re.DOTALL
+23. 
+24. def _floatconstants():
+25.     _nan = float('nan')
+26.     _posinf = float('inf')
+27.     _neginf = float('-inf')
+28.     return _nan, _neginf, _posinf
+29. 
+30. NaN, PosInf, NegInf = _floatconstants()
+31. 
+32. _CONSTANTS = {
+33.     '-Infinity': NegInf,
+34.     'Infinity': PosInf,
+35.     'NaN': NaN,
+36. }
+37. 
+38. def _make_constant_map(constant_map=None):
+39.     """Build a lookup function for JSON float constants.
+40. 
+41.     If *constant_map* is provided it must be a dict mapping constant names
+42.     (``'NaN'``, ``'Infinity'``, ``'-Infinity'``) to the values they should
+43.     decode to.  Missing keys fall back to the built-in defaults.  Pass
+44.     ``None`` (the default) to use the standard mapping unchanged.
+45.     """
+46.     if constant_map is None:
+47.         return _CONSTANTS.__getitem__
+48.     merged = dict(_CONSTANTS)
+49.     merged.update(constant_map)
+50.     return merged.__getitem__
+51. 
+52. STRINGCHUNK = re.compile(r'(.*?)(["\\\x00-\x1f])', FLAGS)
+53. BACKSLASH = {
+54.     '"': u'"', '\\': u'\\', '/': u'/',
+55.     'b': u'\b', 'f': u'\f', 'n': u'\n', 'r': u'\r', 't': u'\t',
+56. }
+57. 
+58. DEFAULT_ENCODING = "utf-8"
+59. 
+60. if hasattr(sys, 'get_int_max_str_digits'):
+61.     bounded_int = int
+62. else:
+63.     def bounded_int(s, INT_MAX_STR_DIGITS=4300):
+64.         """Backport of the integer string length conversion limitation
+65. 
+66.         https://docs.python.org/3/library/stdtypes.html#int-max-str-digits
+67.         """
+68.         if len(s) > INT_MAX_STR_DIGITS:
+69.             raise ValueError("Exceeds the limit (%s) for integer string conversion: value has %s digits" % (INT_MAX_STR_DIGITS, len(s)))
+70.         return int(s)
+71. 
+72. 
+73. def scan_four_digit_hex(s, end, _m=re.compile(r'^[0-9a-fA-F]{4}$').match):
+74.     """Scan a four digit hex number from s[end:end + 4]
+75.     """
+76.     msg = "Invalid \\uXXXX escape sequence"
+77.     esc = s[end:end + 4]
+78.     if not _m(esc):
+79.         raise JSONDecodeError(msg, s, end - 2)
+80.     try:
+81.         return int(esc, 16), end + 4
+82.     except ValueError:
+83.         raise JSONDecodeError(msg, s, end - 2)
+84. 
+85. def py_scanstring(s, end, encoding=None, strict=True,
+86.         _b=BACKSLASH, _m=STRINGCHUNK.match, _join=u''.join,
+87.         _PY3=PY3, _maxunicode=sys.maxunicode,
+88.         _scan_four_digit_hex=scan_four_digit_hex):
+89.     """Scan the string s for a JSON string. End is the index of the
+90.     character in s after the quote that started the JSON string.
+91.     Unescapes all valid JSON string escape sequences and raises ValueError
+92.     on attempt to decode an invalid string. If strict is False then literal
+93.     control characters are allowed in the string.
+94. 
+95.     Returns a tuple of the decoded string and the index of the character in s
+96.     after the end quote."""
+97.     if encoding is None:
+98.         encoding = DEFAULT_ENCODING
+99.     chunks = []
+100.     _append = chunks.append
+101.     begin = end - 1
+102.     while 1:
+103.         chunk = _m(s, end)
+104.         if chunk is None:
+105.             raise JSONDecodeError(
+106.                 "Unterminated string starting at", s, begin)
+107.         prev_end = end
+108.         end = chunk.end()
+109.         content, terminator = chunk.groups()
+110.         # Content is contains zero or more unescaped string characters
+111.         if content:
+112.             if not _PY3 and not isinstance(content, unicode):
+113.                 content = unicode(content, encoding)
+114.             _append(content)
+115.         # Terminator is the end of string, a literal control character,
+116.         # or a backslash denoting that an escape sequence follows
+117.         if terminator == '"':
+118.             break
+119.         elif terminator != '\\':
+120.             if strict:
+121.                 msg = "Invalid control character %r at"
+122.                 raise JSONDecodeError(msg, s, prev_end)
+123.             else:
+124.                 _append(terminator)
+125.                 continue
+126.         try:
+127.             esc = s[end]
+128.         except IndexError:
+129.             raise JSONDecodeError(
+130.                 "Unterminated string starting at", s, begin)
+131.         # If not a unicode escape sequence, must be in the lookup table
+132.         if esc != 'u':
+133.             try:
+134.                 char = _b[esc]
+135.             except KeyError:
+136.                 msg = "Invalid \\X escape sequence %r"
+137.                 raise JSONDecodeError(msg, s, end)
+138.             end += 1
+139.         else:
+140.             # Unicode escape sequence
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 27s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/__init__.py.**
+
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/__init__.py (lines 1-120)
+
+<details>
+<summary>120 lines</summary>
+
+```
+1. r"""JSON (JavaScript Object Notation) <http://json.org> is a subset of
+2. JavaScript syntax (ECMA-262 3rd edition) used as a lightweight data
+3. interchange format.
+4. 
+5. :mod:`simplejson` exposes an API familiar to users of the standard library
+6. :mod:`marshal` and :mod:`pickle` modules. It is the externally maintained
+7. version of the :mod:`json` library contained in Python 2.6+, supporting
+8. Python 2.7 and Python 3.8+, and has significant performance advantages,
+9. even without using the optional C extension for speedups.
+10. 
+11. Encoding basic Python object hierarchies::
+12. 
+13.     >>> import simplejson as json
+14.     >>> json.dumps(['foo', {'bar': ('baz', None, 1.0, 2)}])
+15.     '["foo", {"bar": ["baz", null, 1.0, 2]}]'
+16.     >>> print(json.dumps("\"foo\bar"))
+17.     "\"foo\bar"
+18.     >>> print(json.dumps(u'\u1234'))
+19.     "\u1234"
+20.     >>> print(json.dumps('\\'))
+21.     "\\"
+22.     >>> print(json.dumps({"c": 0, "b": 0, "a": 0}, sort_keys=True))
+23.     {"a": 0, "b": 0, "c": 0}
+24.     >>> from simplejson.compat import StringIO
+25.     >>> io = StringIO()
+26.     >>> json.dump(['streaming API'], io)
+27.     >>> io.getvalue()
+28.     '["streaming API"]'
+29. 
+30. Compact encoding::
+31. 
+32.     >>> import simplejson as json
+33.     >>> obj = [1,2,3,{'4': 5, '6': 7}]
+34.     >>> json.dumps(obj, separators=(',',':'), sort_keys=True)
+35.     '[1,2,3,{"4":5,"6":7}]'
+36. 
+37. Pretty printing::
+38. 
+39.     >>> import simplejson as json
+40.     >>> print(json.dumps({'4': 5, '6': 7}, sort_keys=True, indent='    '))
+41.     {
+42.         "4": 5,
+43.         "6": 7
+44.     }
+45. 
+46. Decoding JSON::
+47. 
+48.     >>> import simplejson as json
+49.     >>> obj = [u'foo', {u'bar': [u'baz', None, 1.0, 2]}]
+50.     >>> json.loads('["foo", {"bar":["baz", null, 1.0, 2]}]') == obj
+51.     True
+52.     >>> json.loads('"\\"foo\\bar"') == u'"foo\x08ar'
+53.     True
+54.     >>> from simplejson.compat import StringIO
+55.     >>> io = StringIO('["streaming API"]')
+56.     >>> json.load(io)[0] == 'streaming API'
+57.     True
+58. 
+59. Specializing JSON object decoding::
+60. 
+61.     >>> import simplejson as json
+62.     >>> def as_complex(dct):
+63.     ...     if '__complex__' in dct:
+64.     ...         return complex(dct['real'], dct['imag'])
+65.     ...     return dct
+66.     ...
+67.     >>> json.loads('{"__complex__": true, "real": 1, "imag": 2}',
+68.     ...     object_hook=as_complex)
+69.     (1+2j)
+70.     >>> from decimal import Decimal
+71.     >>> json.loads('1.1', parse_float=Decimal) == Decimal('1.1')
+72.     True
+73. 
+74. Specializing JSON object encoding::
+75. 
+76.     >>> import simplejson as json
+77.     >>> def encode_complex(obj):
+78.     ...     if isinstance(obj, complex):
+79.     ...         return [obj.real, obj.imag]
+80.     ...     raise TypeError('Object of type %s is not JSON serializable' %
+81.     ...                     obj.__class__.__name__)
+82.     ...
+83.     >>> json.dumps(2 + 1j, default=encode_complex)
+84.     '[2.0, 1.0]'
+85.     >>> json.JSONEncoder(default=encode_complex).encode(2 + 1j)
+86.     '[2.0, 1.0]'
+87.     >>> ''.join(json.JSONEncoder(default=encode_complex).iterencode(2 + 1j))
+88.     '[2.0, 1.0]'
+89. 
+90. Using simplejson.tool from the shell to validate and pretty-print::
+91. 
+92.     $ echo '{"json":"obj"}' | python -m simplejson.tool
+93.     {
+94.         "json": "obj"
+95.     }
+96.     $ echo '{ 1.2:3.4}' | python -m simplejson.tool
+97.     Expecting property name: line 1 column 3 (char 2)
+98. 
+99. Parsing multiple documents serialized as JSON lines (newline-delimited JSON)::
+100. 
+101.     >>> import simplejson as json
+102.     >>> def loads_lines(docs):
+103.     ...     for doc in docs.splitlines():
+104.     ...         yield json.loads(doc)
+105.     ...
+106.     >>> sum(doc["count"] for doc in loads_lines('{"count":1}\n{"count":2}\n{"count":3}\n'))
+107.     6
+108. 
+109. Serializing multiple objects to JSON lines (newline-delimited JSON)::
+110. 
+111.     >>> import simplejson as json
+112.     >>> def dumps_lines(objs):
+113.     ...     for obj in objs:
+114.     ...         yield json.dumps(obj, separators=(',',':')) + '\n'
+115.     ...
+116.     >>> ''.join(dumps_lines([{'count': 1}, {'count': 2}, {'count': 3}]))
+117.     '{"count":1}\n{"count":2}\n{"count":3}\n'
+118. 
+119. """
+120. from __future__ import absolute_import
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 32s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "\\b(PosInf|NegInf|NaN)\\b",
+  "path": "/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo",
+  "output_mode": "content",
+  "glob": "simplejson/**/*.py",
+  "-n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>29 lines</summary>
+
+```
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/scanner.py:68:        elif parse_constant and nextchar == 'N' and string[idx:idx + 3] == 'NaN':
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/scanner.py:69:            return parse_constant('NaN'), idx + 3
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/__init__.py:175:    their JavaScript equivalents (``NaN``, ``Infinity``, ``-Infinity``)
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/__init__.py:300:    their JavaScript equivalents (``NaN``, ``Infinity``, ``-Infinity``)
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/__init__.py:438:    accept the non-standard floats ``NaN``, ``Infinity``, and ``-Infinity``
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/__init__.py:446:    ``'Infinity'``, ``'NaN'``. It is not recommended to use this feature,
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/__init__.py:456:    (``'NaN'``, ``'Infinity'``, ``'-Infinity'``) to custom values when
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/__init__.py:509:    accept the non-standard floats ``NaN``, ``Infinity``, and ``-Infinity``
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/__init__.py:517:    ``'Infinity'``, ``'NaN'``. It is not recommended to use this feature,
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/__init__.py:527:    (``'NaN'``, ``'Infinity'``, ``'-Infinity'``) to custom values when
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/decoder.py:30:NaN, PosInf, NegInf = _floatconstants()
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/decoder.py:33:    '-Infinity': NegInf,
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/decoder.py:34:    'Infinity': PosInf,
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/decoder.py:35:    'NaN': NaN,
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/decoder.py:42:    (``'NaN'``, ``'Infinity'``, ``'-Infinity'``) to the values they should
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/decoder.py:347:    ``NaN``, ``Infinity``, and ``-Infinity`` as
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/decoder.py:390:        accept the non-standard floats ``NaN``, ``Infinity``, and ``-Infinity``.
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/decoder.py:394:        ``'Infinity'``, ``'NaN'``. It is not recommended to use this feature,
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/decoder.py:412:        names (``'NaN'``, ``'Infinity'``, ``'-Infinity'``) to custom
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/encoder.py:25:from .decoder import PosInf
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/encoder.py:181:        their JavaScript equivalents (NaN, Infinity, -Infinity)
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/encoder.py:346:                _repr=FLOAT_REPR, _inf=PosInf, _neginf=-PosInf):
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/encoder.py:352:                text = 'NaN'
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/tests/test_float.py:6:from simplejson.decoder import NaN, PosInf, NegInf
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/tests/test_float.py:10:        for inf in (PosInf, NegInf):
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/tests/test_float.py:13:        nan = json.loads(json.dumps(NaN, allow_nan=True), allow_nan=True)
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/tests/test_float.py:17:        for f in (PosInf, NegInf, NaN):
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/tests/test_float.py:21:        for f in (PosInf, NegInf, NaN):
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/tests/test_float.py:23:        for s in ('Infinity', '-Infinity', 'NaN'):
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 32s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/decoder.py.**
+
+/tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/decoder.py (lines 340-435)
+
+<details>
+<summary>96 lines</summary>
+
+```
+340.     +---------------+-------------------+
+341.     | false         | False             |
+342.     +---------------+-------------------+
+343.     | null          | None              |
+344.     +---------------+-------------------+
+345. 
+346.     When allow_nan=True, it also understands
+347.     ``NaN``, ``Infinity``, and ``-Infinity`` as
+348.     their corresponding ``float`` values, which is outside the JSON spec.
+349. 
+350.     """
+351. 
+352.     def __init__(self, encoding=None, object_hook=None, parse_float=None,
+353.             parse_int=None, parse_constant=None, strict=True,
+354.             object_pairs_hook=None, allow_nan=False,
+355.             array_hook=None, strict_keys=False, key_transform=None,
+356.             constant_map=None):
+357.         """
+358.         *encoding* determines the encoding used to interpret any
+359.         :class:`str` objects decoded by this instance (``'utf-8'`` by
+360.         default).  It has no effect when decoding :class:`unicode` objects.
+361. 
+362.         Note that currently only encodings that are a superset of ASCII work,
+363.         strings of other encodings should be passed in as :class:`unicode`.
+364. 
+365.         *object_hook*, if specified, will be called with the result of every
+366.         JSON object decoded and its return value will be used in place of the
+367.         given :class:`dict`.  This can be used to provide custom
+368.         deserializations (e.g. to support JSON-RPC class hinting).
+369. 
+370.         *object_pairs_hook* is an optional function that will be called with
+371.         the result of any object literal decode with an ordered list of pairs.
+372.         The return value of *object_pairs_hook* will be used instead of the
+373.         :class:`dict`.  This feature can be used to implement custom decoders
+374.         that rely on the order that the key and value pairs are decoded (for
+375.         example, :func:`collections.OrderedDict` will remember the order of
+376.         insertion). If *object_hook* is also defined, the *object_pairs_hook*
+377.         takes priority.
+378. 
+379.         *parse_float*, if specified, will be called with the string of every
+380.         JSON float to be decoded.  By default, this is equivalent to
+381.         ``float(num_str)``. This can be used to use another datatype or parser
+382.         for JSON floats (e.g. :class:`decimal.Decimal`).
+383. 
+384.         *parse_int*, if specified, will be called with the string of every
+385.         JSON int to be decoded.  By default, this is equivalent to
+386.         ``int(num_str)``.  This can be used to use another datatype or parser
+387.         for JSON integers (e.g. :class:`float`).
+388. 
+389.         *allow_nan*, if True (default false), will allow the parser to
+390.         accept the non-standard floats ``NaN``, ``Infinity``, and ``-Infinity``.
+391. 
+392.         *parse_constant*, if specified, will be
+393.         called with one of the following strings: ``'-Infinity'``,
+394.         ``'Infinity'``, ``'NaN'``. It is not recommended to use this feature,
+395.         as it is rare to parse non-compliant JSON containing these values.
+396. 
+397.         *strict* controls the parser's behavior when it encounters an
+398.         invalid control character in a string. The default setting of
+399.         ``True`` means that unescaped control characters are parse errors, if
+400.         ``False`` then control characters will be allowed in strings.
+401. 
+402.         *strict_keys*, if True (default false), will reject JSON objects
+403.         that contain duplicate keys by raising a :class:`JSONDecodeError`.
+404. 
+405.         *key_transform*, if specified, must be a callable that takes a
+406.         string and returns a string. It will be called with every JSON
+407.         object key after decoding, and the return value will be used as
+408.         the key in the resulting dict. Useful for normalizing keys
+409.         (e.g. converting to lowercase or snake_case).
+410. 
+411.         *constant_map*, if specified, must be a dict mapping constant
+412.         names (``'NaN'``, ``'Infinity'``, ``'-Infinity'``) to custom
+413.         values.  When *allow_nan* is True and *parse_constant* is not
+414.         specified, these mappings override the built-in float constants.
+415. 
+416.         """
+417.         if encoding is None:
+418.             encoding = DEFAULT_ENCODING
+419.         self.encoding = encoding
+420.         self.object_hook = object_hook
+421.         self.object_pairs_hook = object_pairs_hook
+422.         self.parse_float = parse_float or float
+423.         self.parse_int = parse_int or bounded_int
+424.         if parse_constant is not None:
+425.             self.parse_constant = parse_constant
+426.         elif allow_nan:
+427.             self.parse_constant = _make_constant_map(constant_map)
+428.         else:
+429.             self.parse_constant = None
+430.         self.strict = strict
+431.         self.strict_keys = strict_keys
+432.         self.key_transform = key_transform
+433.         self.array_hook = array_hook
+434.         self.parse_object = JSONObject
+435.         self.parse_array = JSONArray
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 39s</sub>
+
+### 💬 Copilot
+
+I found the regression: the decoder’s float constant helper builds `nan`, `+inf`, `-inf` but returns them in the wrong order, so the public `PosInf`/`NegInf` bindings are swapped before decoding even starts. I’m fixing that directly in `decoder.py`.
+
+---
+
+<sub>⏱️ 39s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/decoder.py\n@@\n def _floatconstants():\n     _nan = float('nan')\n     _posinf = float('inf')\n     _neginf = float('-inf')\n-    return _nan, _neginf, _posinf\n+    return _nan, _posinf, _neginf\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo/simplejson/decoder.py
+```
+
+
+---
+
+<sub>⏱️ 48s</sub>
+
+### ✅ `bash`
+
+**Run targeted float test in container**
+
+$ cd /tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo && docker exec bugbash-0c7d0eb3 bash -lc 'cd /repo && python3 -m pytest simplejson/tests/test_float.py::TestFloat::test_degenerates_allow -xvs'
+
+<details>
+<summary>9 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.11.15, pytest-9.0.3, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+collecting ... collected 1 item
+
+simplejson/tests/test_float.py::TestFloat::test_degenerates_allow PASSED
+
+============================== 1 passed in 0.02s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 49s</sub>
+
+### ✅ `bash`
+
+**Run full test suite in container**
+
+$ cd /tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo && docker exec bugbash-0c7d0eb3 bash -lc 'cd /repo && python3 -m simplejson.tests._cibw_runner .'
+
+<details>
+<summary>5 lines</summary>
+
+```
+.......sssssssssssssssssssss.................................................sss...............................................................................................................ssssss.........................ssssssssssssssssssssssssssss.................................................sss.....................................................ssss......................................................ssssss.........................
+----------------------------------------------------------------------
+Ran 444 tests in 0.960s
+
+OK (skipped=71)
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 54s</sub>
+
+### 💬 Copilot
+
+The targeted failure is gone and the full suite is clean. I’m grabbing the final diff now so the patch is complete and explicit.
+
+---
+
+<sub>⏱️ 54s</sub>
+
+### ✅ `bash`
+
+**Show final patch for decoder change**
+
+$ cd /tmp/bugbash_gen-case__simplejson__constant-map-decoding__logic-algorithm__c44ea073_gpt-5.4_f69286v7/repo && git --no-pager diff -- simplejson/decoder.py
+
+<details>
+<summary>12 lines</summary>
+
+```diff
+diff --git a/simplejson/decoder.py b/simplejson/decoder.py
+index 63d1bc0..ff4c09b 100644
+--- a/simplejson/decoder.py
++++ b/simplejson/decoder.py
+@@ -25,7 +25,7 @@ def _floatconstants():
+     _nan = float('nan')
+     _posinf = float('inf')
+     _neginf = float('-inf')
+-    return _nan, _neginf, _posinf
++    return _nan, _posinf, _neginf
+ 
+ NaN, PosInf, NegInf = _floatconstants()
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 0s</sub>
+
+### 💬 Copilot
+
+Fixed the Infinity sign regression in `simplejson/decoder.py` by correcting `_floatconstants()` to return `(NaN, +inf, -inf)` in the same order used by `NaN, PosInf, NegInf = _floatconstants()`. The bug was that `+inf` and `-inf` were returned swapped, so the default constant map decoded `"Infinity"` as `-inf` and `"-Infinity"` as `+inf`.
+
+```diff
+diff --git a/simplejson/decoder.py b/simplejson/decoder.py
+index 63d1bc0..ff4c09b 100644
+--- a/simplejson/decoder.py
++++ b/simplejson/decoder.py
+@@ -25,7 +25,7 @@ def _floatconstants():
+     _nan = float('nan')
+     _posinf = float('inf')
+     _neginf = float('-inf')
+-    return _nan, _neginf, _posinf
++    return _nan, _posinf, _neginf
+```
+
+
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
