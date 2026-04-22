@@ -25,7 +25,7 @@ def _floatconstants():
     _nan = float('nan')
     _posinf = float('inf')
     _neginf = float('-inf')
-    return _nan, _neginf, _posinf
+    return _nan, _posinf, _neginf
 
 NaN, PosInf, NegInf = _floatconstants()
 
